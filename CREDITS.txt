@@ -1,6 +1,20 @@
-Placeholder characters for this playtest, from https://github.com/madjin/vrm-samples
-hero.js  AvatarSample_C by VRoid. The file's own licence fields allow use, change and commercial use by everyone.
-mate.js  AvatarSample_A by VRoid, same terms as hero.js.
-folk.js  Townspeople, made from HairSample_Male and HairSample_Female by VRoid (marked CC0 in the files): simplified, re-dyed, and dressed in clothes made for this game.
-Both had their textures made smaller. vrm.js is GLTFLoader (three.js, MIT) and @pixiv/three-vrm (MIT).
-three.min.js is three.js 0.180.0 (MIT, https://threejs.org).
+Other Sky uses free, ready-made parts for now. Thank you to the people who made them.
+
+CHARACTERS (from https://github.com/madjin/vrm-samples, textures made smaller)
+hero.js     AvatarSample_C by VRoid. The file's own licence fields allow use, change and commercial use by everyone.
+mate.js     AvatarSample_A by VRoid, same terms as hero.js.
+goddess.js  "Victoria Rubin" (marked CC0 in the file). Robe, wings and halo were made for this game.
+folk.js     Townspeople, made from HairSample_Male and HairSample_Female by VRoid (marked CC0 in the files): simplified, re-dyed, and dressed in clothes made for this game.
+
+MOVES
+clips.js    From the Universal Animation Library 1 and 2 by Quaternius (CC0, https://quaternius.com), converted.
+
+EFFECTS
+fx.js       From the Particle Pack by Kenney (CC0, https://kenney.nl).
+
+MUSIC (all CC0, from https://opengameart.org, made quieter and smaller)
+music/town.mp3, music/battle.mp3                  "Town Theme RPG" and "Battle Theme A" by cynicmusic
+music/field.mp3, music/void.mp3, music/end.mp3    from the "Orchestral and World Music Pack" by Ragnar Random
+
+CODE
+vrm.js is GLTFLoader (three.js, MIT) and @pixiv/three-vrm (MIT). three.min.js is three.js 0.180.0 (MIT, https://threejs.org).
