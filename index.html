@@ -1042,7 +1042,7 @@ function update(dt) {
   const all = [hero, mate, goddess, ...foes]; if (friend) all.push(friend); for (const o of all) { const w = o.was ??= {}; w.x = o.x; w.y = o.y; w.z = o.z; w.yaw = o.yaw; w.jump = o.jump; }
   if (statusOpen) { for (const k in buf) buf[k] = 0; tickWaits(0); return; }
   if (wasPressed('status') && !busy && performance.now() - closedAt > 200) statusWindow(); if (wasPressed('skip') && busy && !box_?.options) skipping = true;
-  for (const k in buf) buf[k] = busy ? 0 : wasPressed(k) ? 0.16 : Math.max(0, buf[k] - dt); if (wasPressed('view') && !busy) { view = view === 'top' ? 'behind' : 'top'; blend = 0; $('view').textContent = view === 'top' ? 'TOP VIEW' : 'BEHIND VIEW'; sound(500, 0.1, 'triangle', 800); }
+  for (const k in buf) buf[k] = busy ? 0 : wasPressed(k) ? (k === 'skill' || k === 'call' ? 0.55 : 0.18) : Math.max(0, buf[k] - dt); if (wasPressed('view') && !busy) { view = view === 'top' ? 'behind' : 'top'; blend = 0; $('view').textContent = view === 'top' ? 'TOP VIEW' : 'BEHIND VIEW'; sound(500, 0.1, 'triangle', 800); }
   tickTalk(dt); if (stop > 0) { stop -= dt; return; } if (slow > 0) { slow -= dt; dt *= 0.3; } clock += dt; score = clock;
   if (shot) { shot.t += dt; if (shot.free && (shot.free -= dt) <= 0) { shot = null; blend = 0; } }
   const act_ = mate.st === 'ready'; if (!busy && !act_) heroStep(dt); else { hero.vx = hero.vz = 0; hero.speed = 0; hero.atk = hero.dodge = hero.skillT = hero.dash = 0; hero.inv = Math.max(0, hero.inv - dt); }
