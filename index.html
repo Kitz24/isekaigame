@@ -332,11 +332,11 @@ function lock(pts, r, flat = 1) {
 // ---- people -----------------------------------------------------------------
 
 // o: colours, `hairdo` short | long | bun, `skirt`, `cape`, `ears`, `hood`, `weapon` sword | lance
-// Joint angles. Poses change 15 times a second and are held between, like drawings.
+// Joint angles.
 const KEYS = { bodyY: 0, hipX: 0, hipY: 0, torX: 0, torY: 0, headX: 0, headY: 0, rx: 0, rz: 0, re: -0.25, lx: 0, lz: 0, le: -0.25, l0: 0, k0: 0.06, l1: 0, k1: 0.06, cape: 0.12, hair: 0 };
+const ease = (k, dt) => 1 - Math.pow(1 - Math.min(k, 0.95), dt * 30);   // the same easing at any screen rate
 function pose(r, dt, target, quick = 0.55) {
-  r.stepT -= dt; if (r.stepT > 0) return; r.stepT = 1 / 15;
-  const n = r.now; for (const k in KEYS) { const v = target[k] ?? KEYS[k]; n[k] = n[k] === undefined ? v : lerp(n[k], v, k === 'cape' || k === 'hair' ? 0.35 : quick); }
+  const n = r.now; for (const k in KEYS) { const v = target[k] ?? KEYS[k]; n[k] = n[k] === undefined ? v : lerp(n[k], v, ease(k === 'cape' || k === 'hair' ? 0.35 : quick, dt)); }
   poseActor(r, n);
 }
 function moving(r, speed, dt, armed) {
@@ -439,7 +439,7 @@ function makeWolf() {
   w.stepT = 0; w.now = {}; return w;
 }
 function wolfPose(w, dt, q, k = 0.5) {
-  w.stepT -= dt; if (w.stepT > 0) return; w.stepT = 1 / 15; const n = w.now, base = { y: 1.05, x: 0, hx: 0, hy: 0, jaw: 0.05, tail: -0.3, roll: 0, a0: 0, a1: 0, a2: 0, a3: 0, b0: 0, b1: 0, b2: 0, b3: 0 }; for (const i in base) n[i] = lerp(n[i] ?? base[i], q[i] ?? base[i], k);
+  const n = w.now, base = { y: 1.05, x: 0, hx: 0, hy: 0, jaw: 0.05, tail: -0.3, roll: 0, a0: 0, a1: 0, a2: 0, a3: 0, b0: 0, b1: 0, b2: 0, b3: 0 }; for (const i in base) n[i] = lerp(n[i] ?? base[i], q[i] ?? base[i], ease(k, dt));
   w.body.position.y = n.y; w.body.rotation.set(n.x, 0, n.roll); w.head.rotation.set(n.hx, n.hy, 0); w.jaw.rotation.x = n.jaw; w.tail.rotation.set(n.tail, Math.sin(clock * 4) * 0.25, 0); w.legs.forEach((l, i) => { l.hip.rotation.x = n['a' + i]; l.knee.rotation.x = n['b' + i]; });
 }
 
@@ -572,7 +572,7 @@ function resized() { composer?.setSize(innerWidth, innerHeight); }
 
 function reset() {
   ready();
-  Object.assign(hero, { x: 0, z: 2, y: 0, vx: 0, vz: 0, yaw: Math.PI, hp: 4, atk: 0, combo: 0, since: 9, dodge: 0, dodgeCd: 0, inv: 0, hurt: 0, look: 0 }); Object.assign(mate, { x: 1.5, z: 0.9, y: 0, yaw: Math.PI, st: 'follow', t: 0, speed: 0 }); Object.assign(wolf, { x: pathX(-110), z: -111, y: 0, yaw: 0, hp: 26, max: 26, st: 'wait', t: 0, side: 1, vx: 0, vz: 0, jump: 0, flash: 0, fade: 1, rage: false });
+  for (const o of [hero, mate, wolf]) o.was = null; Object.assign(hero, { x: 0, z: 2, y: 0, vx: 0, vz: 0, yaw: Math.PI, hp: 4, atk: 0, combo: 0, since: 9, dodge: 0, dodgeCd: 0, inv: 0, hurt: 0, look: 0 }); Object.assign(mate, { x: 1.5, z: 0.9, y: 0, yaw: Math.PI, st: 'follow', t: 0, speed: 0 }); Object.assign(wolf, { x: pathX(-110), z: -111, y: 0, yaw: 0, hp: 26, max: 26, st: 'wait', t: 0, side: 1, vx: 0, vz: 0, jump: 0, flash: 0, fade: 1, rage: false });
   wolf.root.visible = true; wolf.root.scale.setScalar(1.12); fight = 'no'; camYaw = Math.PI; camPitch = 0; stop = slow = clock = ending = deaths = said = lineT = 0; blend = 1; $('talk').className = $('card').className = $('cut').className = ''; cine = state === 'title' ? null : { k: 'intro', t: 0, d: 4 }; for (const k in buf) buf[k] = 0; hud(); if (cine) setTimeout(() => card('Episode 1', 'The Other Sky'), 500);
 }
 function hud() { $('hearts').innerHTML = Array.from({ length: 4 }, (_, i) => `<i class="${i < hero.hp ? 'on' : ''}"></i>`).join(''); }
@@ -631,6 +631,7 @@ function callMate() {
 }
 
 function update(dt) {
+  for (const o of [hero, mate, wolf]) { const w = o.was ??= {}; w.x = o.x; w.y = o.y; w.z = o.z; w.yaw = o.yaw; w.jump = o.jump; }
   for (const k in buf) buf[k] = wasPressed(k) ? 0.16 : Math.max(0, buf[k] - dt); if (wasPressed('view')) { view = view === 'top' ? 'behind' : 'top'; blend = 0; $('view').textContent = view === 'top' ? 'TOP VIEW' : 'BEHIND VIEW'; sound(500, 0.1, 'triangle', 800); }
   if (cine?.k === 'intro' && cine.t > 0.4 && (buf.attack || buf.dodge || axisY() > 0.3)) { cine = null; blend = 0; }
   if (stop > 0) { stop -= dt; return; } if (slow > 0) { slow -= dt; dt *= 0.3; } clock += dt; score = clock;
@@ -645,8 +646,14 @@ function update(dt) {
 
 // ---- pictures ---------------------------------------------------------------
 const _v = V3(), goal = V3(), look = V3();
-function draw(dt) {
-  draw.odd = !draw.odd; if (draw.odd || !touch) renderer.shadowMap.needsUpdate = true;
+// The rules move in fixed steps; the picture is drawn between the last two, so motion is even on any screen.
+function draw(dt, between = 1) {
+  const all = state === 'playing' ? [hero, mate, wolf].filter(o => o.was && Math.hypot(o.x - o.was.x, o.z - o.was.z) < 0.5) : [], real = all.map(({ x, y, z, yaw, jump }) => ({ x, y, z, yaw, jump }));
+  for (const o of all) { const w = o.was; o.x = lerp(w.x, o.x, between); o.y = lerp(w.y, o.y, between); o.z = lerp(w.z, o.z, between); o.yaw = w.yaw + wrap(o.yaw - w.yaw) * between; if (w.jump !== undefined) o.jump = lerp(w.jump, o.jump, between); }
+  drawFrame(dt); all.forEach((o, i) => Object.assign(o, real[i]));
+}
+function drawFrame(dt) {
+  renderer.shadowMap.needsUpdate = true;
   if (state === 'playing') { const w = draw.w ??= { n: 0, t: 0, q: renderer.getPixelRatio() }; w.n++; w.t += dt; if (w.t > 2) { if (w.n / w.t < 42 && w.q > 0.7) { w.q = Math.max(0.7, w.q * 0.78); renderer.setPixelRatio(w.q); composer?.setPixelRatio(w.q); } w.n = w.t = 0; } }
   if (state === 'over' || state === 'won') $('talk').className = '';
   document.body.dataset.state = state; const title = state === 'title'; for (const id of ['hud', 'hint', 'labels', 'talk', 'view']) $(id).style.visibility = title ? 'hidden' : ''; if (state === 'paused' || state === 'help') return; if (title) clock += dt; if (stop > 0 && state === 'playing' && mate.st !== 'ready') dt = 0.0001;
@@ -682,7 +689,7 @@ function draw(dt) {
   }
   blend = Math.min(1, blend + dt * 1.6); const k = cut ? 1 : 1 - Math.exp(-(2.5 + blend * 9) * dt); if (isNaN(camPos.x) || cut) { camPos.copy(goal); camLook.copy(look); } else { camPos.lerp(goal, k); camLook.lerp(look, k); } camera.position.copy(camPos); camera.lookAt(camLook); camera.fov = cut ? fov : damp(camera.fov, fov + (camera.aspect < 1 ? 14 : 0), 6, dt); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   sky.position.set(camPos.x, 0, camPos.z); clouds.forEach((c, i) => { c.position.x += Math.cos(i) * 0 + dt * 0.8; }); city.position.y = 118 + Math.sin(t * 0.3) * 1.5; city.children.forEach((c, i) => { if (c.userData.ring) c.rotation.z += dt * 0.03 * (i % 2 ? 1 : -1); });
-  sun.position.set(h.x - 14, 30, h.z + 17); sun.target.position.set(h.x, 0, h.z - 6); sun.target.updateMatrixWorld();
+  const gx = Math.round(h.x / 2) * 2, gz = Math.round(h.z / 2) * 2; sun.position.set(gx - 14, 30, gz + 17); sun.target.position.set(gx, 0, gz - 6); sun.target.updateMatrixWorld();
   if (window.DEMO?.cam) { const c = DEMO.cam; camera.position.set(c[0], c[1], c[2]); camera.lookAt(c[3], c[4], c[5]); camera.fov = c[6] ?? 30; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); }
   $('boss').style.display = fight === 'on' ? '' : 'none'; $('boss').firstElementChild.firstElementChild.style.width = `${Math.max(0, w.hp / w.max) * 100}%`;
 }
