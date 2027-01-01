@@ -1613,18 +1613,18 @@ const _e = new THREE.Euler(),
   REST = [Zq(Math.PI / 2), Zq(-Math.PI / 2)],
   BACK = REST.map((q) => q.clone().invert()),
   TURN = new THREE.Quaternion(0, 1, 0, 0);
-// Anime shading: a clear shadow side in its own colour, a bright rim against the sky, and ink lines.
+// Anime shading: a clear shadow side in its own colour and ink lines.
 const SHADE = [
-  // part of the material's name, shadow colour, where the shadow starts, how soft, rim
+  // part of the material's name, shadow colour, where the shadow starts, how soft
   [/Eye|Mouth|Brow/, null],
-  [/Face_00_SKIN/, '#f7c2b8', -0.28, 0.72, 0.1],
-  [/SKIN/, '#eea99f', -0.1, 0.86, 0.3],
-  [/HAIR/, '#8f83b8', -0.02, 0.88, 0.5],
-  [/CLOTH/, '#a29bc6', -0.06, 0.9, 0.34],
+  [/Face_00_SKIN/, '#f7c2b8', -0.28, 0.72],
+  [/SKIN/, '#eea99f', -0.1, 0.86],
+  [/HAIR/, '#8f83b8', -0.02, 0.88],
+  [/CLOTH/, '#a29bc6', -0.06, 0.9],
 ];
 function animeShade(m) {
   if (!m.isMToonMaterial) return;
-  const [, shade, shift, toony, rim] = SHADE.find(([k]) => k.test(m.name)) ?? [];
+  const [, shade, shift, toony] = SHADE.find(([k]) => k.test(m.name)) ?? [];
   if (!shade) return;
   if (m.isOutline) {
     m.outlineWidthFactor = /Face/.test(m.name) ? 0.0013 : 0.0021;
@@ -1636,10 +1636,7 @@ function animeShade(m) {
   m.shadingShiftFactor = shift;
   m.shadingToonyFactor = toony;
   m.giEqualizationFactor = 0.9;
-  m.parametricRimColorFactor.set('#cfe4ff').multiplyScalar(rim);
-  m.parametricRimFresnelPowerFactor = 4.5;
-  m.parametricRimLiftFactor = 0.02;
-  m.rimLightingMixFactor = 0.7;
+  m.parametricRimColorFactor.set(0); // no glowing edge: the user did not like it
 }
 function actor(vrm, weapon) {
   const root = new THREE.Group(),
