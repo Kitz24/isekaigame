@@ -1,5 +1,6 @@
 Placeholder characters for this playtest, from https://github.com/madjin/vrm-samples
 hero.js  AvatarSample_C by VRoid. The file's own licence fields allow use, change and commercial use by everyone.
 mate.js  AvatarSample_A by VRoid, same terms as hero.js.
+folk.js  Townspeople, made from HairSample_Male and HairSample_Female by VRoid (marked CC0 in the files): simplified, re-dyed, and dressed in clothes made for this game.
 Both had their textures made smaller. vrm.js is GLTFLoader (three.js, MIT) and @pixiv/three-vrm (MIT).
 three.min.js is three.js 0.180.0 (MIT, https://threejs.org).
