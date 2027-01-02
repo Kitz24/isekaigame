@@ -6,6 +6,8 @@ A small isekai in the browser. Chapter 1: you die in a very silly way, a tired g
 
 What you say changes your stats, and your stats change the fights. The game saves by itself at every part of the chapter.
 
-On a phone: thumb stick and buttons. On a computer: W A S D walk, J attack, K dodge, I skill, L call Liss, 1 2 3 answer, Tab status, B skip a scene, V switch the camera.
+**Dungeons** on the title screen: 12 of them with traps, keys, chests and a boss each, a new one every day, and endless random ones. They need no story progress.
 
-The characters are free ready-made models for now. See CREDITS.txt.
+On a phone: thumb stick and buttons. On a computer: W A S D walk, J attack, K dodge, I gift, 1 2 3 skills (and answers), L call Liss, Tab status, B skip a scene, V switch the camera.
+
+The main characters are free ready-made models for now; objects, monsters, bosses and music were made for this game with AI tools. See CREDITS.txt.
