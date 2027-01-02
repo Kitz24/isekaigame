@@ -1623,11 +1623,12 @@ function fitCamera(width, depth, { tilt = 0.9, target = [0, 0, 0], margin = 0.9 
   place(far);
 }
 
+let _built = false; // the people take seconds to load; a phone's address bar can change the size before that
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
-  if (typeof resized === 'function') resized();
+  if (_built && typeof resized === 'function') resized();
 });
 
 // Keys. isHeld() is what is down now. wasPressed() is what went down since it was last asked: once per
@@ -14841,6 +14842,7 @@ function show(next) {
 }
 
 function startRound() {
+  if (SCENE) return; // a tap during a cutscene must not start the game behind it
   reset();
   _stepPressed.clear();               // the key that started the round is not its first move
   _stepClicks.clear();
@@ -14911,6 +14913,7 @@ function frame() {
 }
 
 build();
+_built = true;
 if (typeof resized === 'function') resized();
 reset();
 renderer.setAnimationLoop(frame);
